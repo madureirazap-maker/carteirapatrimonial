@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Simulador de crédito · Carteira Patrimonial</title>
+<meta name="description" content="Arraste e veja na hora a parcela do seu crédito imobiliário, de R$ 300 mil a R$ 1 milhão.">
+<meta property="og:title" content="Arraste e veja a sua parcela">
+<meta property="og:description" content="Crédito imobiliário de R$ 300 mil a R$ 1 milhão, num grupo de só 350 participantes.">
+<meta property="og:image" content="https://madureirazap-maker.github.io/carteirapatrimonial/capa-link.png">
+<meta name="theme-color" content="#0B1F1A">
+<link rel="icon" href="marca.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --verde:#0B1F1A; --verde2:#132E27; --dourado:#C8A45C; --dourado-claro:#E6C67F; --off:#F2EDE3; }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { background:#071512; }
+  body { min-height:100svh; color:var(--off); font-family:Inter, system-ui, sans-serif;
+         background:radial-gradient(ellipse 120% 60% at 85% -5%, #1d4237 0%, var(--verde) 50%, #061210 100%);
+         display:flex; justify-content:center; }
+  .app { width:100%; max-width:460px; padding:28px 22px calc(28px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; }
+  .topo { display:flex; align-items:center; gap:12px; font-size:13px; letter-spacing:2px; text-transform:uppercase; color:rgba(242,237,227,.7); }
+  .topo img { height:30px; }
+  .k { margin-top:34px; display:flex; align-items:center; gap:12px; color:var(--dourado); font-size:12px; letter-spacing:3px;
+       text-transform:uppercase; font-weight:600; }
+  .k:before { content:''; width:32px; height:1px; background:var(--dourado); }
+  h1 { font-family:'Instrument Serif', serif; font-weight:400; font-size:48px; line-height:1; letter-spacing:-1px; margin-top:14px; }
+  h1 i, .parcela i { font-style:italic; background:linear-gradient(180deg,var(--dourado-claro),var(--dourado) 55%,#A9853F);
+       -webkit-background-clip:text; background-clip:text; color:transparent; padding-right:.06em; }
+
+  .card { margin-top:28px; border-radius:28px; padding:26px 22px 24px; background:rgba(242,237,227,.05);
+          border:1px solid rgba(200,164,92,.22); box-shadow:0 30px 60px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.04); }
+  .lab { font-size:12px; letter-spacing:2px; text-transform:uppercase; color:rgba(242,237,227,.6); font-weight:600; }
+  .credito { font-family:'Instrument Serif', serif; font-size:56px; line-height:1; margin-top:8px; letter-spacing:-1px; }
+
+  .trilho { position:relative; margin:26px 4px 0; height:44px; display:flex; align-items:center; }
+  input[type=range] { -webkit-appearance:none; appearance:none; width:100%; height:44px; background:transparent; position:relative; z-index:2; cursor:pointer; }
+  input[type=range]::-webkit-slider-runnable-track { height:8px; border-radius:8px; background:transparent; }
+  input[type=range]::-moz-range-track { height:8px; border-radius:8px; background:transparent; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:36px; height:36px; margin-top:-14px; border-radius:50%;
+       background:radial-gradient(circle at 35% 30%, #F3DDA6, var(--dourado) 55%, #9C7A36); border:3px solid var(--verde);
+       box-shadow:0 0 0 2px var(--dourado), 0 8px 20px rgba(0,0,0,.45); }
+  input[type=range]::-moz-range-thumb { width:30px; height:30px; border-radius:50%; background:var(--dourado); border:3px solid var(--verde);
+       box-shadow:0 0 0 2px var(--dourado), 0 8px 20px rgba(0,0,0,.45); }
+  .base, .cheio { position:absolute; left:0; height:8px; border-radius:8px; top:18px; }
+  .base { right:0; background:rgba(242,237,227,.12); }
+  .cheio { background:linear-gradient(90deg,#9C7A36,var(--dourado),var(--dourado-claro)); box-shadow:0 0 18px rgba(200,164,92,.5); }
+  .limites { display:flex; justify-content:space-between; font-size:12px; color:rgba(242,237,227,.5); margin:4px 4px 0; }
+
+  .chips { display:flex; gap:8px; margin-top:20px; }
+  .chips button { flex:1; padding:11px 0; border-radius:40px; border:1px solid rgba(200,164,92,.35); background:transparent;
+       color:var(--off); font:600 13px Inter, sans-serif; cursor:pointer; transition:.2s; }
+  .chips button.on { background:var(--dourado); color:var(--verde); border-color:var(--dourado); }
+
+  .resultado { margin-top:24px; padding-top:22px; border-top:1px solid rgba(200,164,92,.2); }
+  .parcela { white-space:nowrap; font-family:'Instrument Serif', serif; font-size:min(76px, 16vw); line-height:.95; margin-top:6px; letter-spacing:-2px; }
+  .parcela small { font-family:Inter, sans-serif; font-size:16px; letter-spacing:0; color:rgba(242,237,227,.6); }
+  .pulso { animation:pulso .35s ease; }
+  @keyframes pulso { 50% { transform:scale(1.04); } }
+
+  .itens { list-style:none; margin-top:22px; display:grid; gap:10px; }
+  .itens li { display:flex; gap:12px; align-items:center; font-size:15px; color:rgba(242,237,227,.88); }
+  .itens li b { color:var(--dourado); font-weight:600; }
+  .itens li:before { content:''; flex:none; width:8px; height:8px; transform:rotate(45deg); background:var(--dourado); }
+
+  .btn { margin-top:26px; display:flex; align-items:center; justify-content:center; gap:10px; width:100%; padding:19px 16px;
+         border-radius:60px; border:none; text-decoration:none; color:var(--verde); font:700 16px Inter, sans-serif;
+         background:linear-gradient(180deg,#E7C886,var(--dourado) 60%,#B08D45); box-shadow:0 16px 36px rgba(200,164,92,.28); }
+  .btn svg { width:22px; height:22px; }
+  .nota { margin-top:16px; font-size:11.5px; line-height:1.5; color:rgba(242,237,227,.45); text-align:center; }
+  .ass { margin-top:30px; text-align:center; font-family:'Instrument Serif', serif; font-size:26px; }
+  .ass i { font-style:italic; color:var(--dourado); }
+  .rod { margin-top:6px; text-align:center; font-size:12px; color:rgba(242,237,227,.45); letter-spacing:1px; }
+</style>
+</head>
+<body>
+<main class="app">
+  <div class="topo"><img src="marca.svg" alt="">Carteira Patrimonial</div>
+
+  <div class="k">Simulador de crédito imobiliário</div>
+  <h1>Arraste e veja<br><i>a sua parcela.</i></h1>
+
+  <section class="card">
+    <div class="lab">Crédito</div>
+    <div class="credito" id="credito">R$ 300 mil</div>
+
+    <div class="trilho">
+      <div class="base"></div><div class="cheio" id="cheio"></div>
+      <input type="range" id="valor" min="300000" max="1000000" step="10000" value="300000" aria-label="Valor do crédito">
+    </div>
+    <div class="limites"><span>R$ 300 mil</span><span>R$ 1 milhão</span></div>
+
+    <div class="chips">
+      <button data-v="300000">300 mil</button>
+      <button data-v="500000">500 mil</button>
+      <button data-v="750000">750 mil</button>
+      <button data-v="1000000">1 milhão</button>
+    </div>
+
+    <div class="resultado">
+      <div class="lab">Parcela mensal</div>
+      <div class="parcela" id="parcela"><i>R$ 1.374</i> <small>/mês</small></div>
+    </div>
+
+    <ul class="itens">
+      <li><span>Grupo exclusivo de <b>350 participantes</b></span></li>
+      <li><span><b>Sem juros</b> de financiamento</span></li>
+      <li><span>Estratégia <b>Acelerador 10x</b> para planejar a contemplação</span></li>
+    </ul>
+  </section>
+
+  <a class="btn" id="whats" href="#" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.2-.3-.2-.5-.3z"/></svg>
+    <span id="btxt">Quero essa simulação</span>
+  </a>
+  <p class="nota">Valores de referência de dezembro de 2026. A simulação final depende do grupo, do prazo e da análise da administradora.</p>
+
+  <div class="ass">Dinheiro sem CEP <i>evapora.</i></div>
+  <div class="rod">Lucas Azevedo · Carteira Patrimonial</div>
+</main>
+
+<script>
+  // WhatsApp do Lucas: só números, com 55 + DDD (ex.: 5543999999999)
+  const WHATSAPP = "5543991992220";
+  // Parcela = crédito × fator (dez/2026: 300 mil = 1.374 · 500 mil = 2.290 · 1 milhão = 4.581)
+  const FATOR = 0.004581;
+
+  const $ = id => document.getElementById(id);
+  const brl = n => n.toLocaleString("pt-BR");
+  const nomeCredito = v => v >= 1000000 ? "R$ 1 milhão" : "R$ " + brl(v / 1000) + " mil";
+  let atual = 0, anim;
+
+  function contar(alvo) {
+    cancelAnimationFrame(anim);
+    const ini = atual, t0 = performance.now();
+    const passo = t => {
+      const p = Math.min(1, (t - t0) / 350), e = 1 - Math.pow(1 - p, 3);
+      atual = Math.round(ini + (alvo - ini) * e);
+      $("parcela").innerHTML = `<i>R$ ${brl(atual)}</i> <small>/mês</small>`;
+      if (p < 1) anim = requestAnimationFrame(passo);
+    };
+    anim = requestAnimationFrame(passo);
+  }
+
+  function atualizar(vibrar) {
+    const v = +$("valor").value;
+    const parcela = Math.floor(v * FATOR);
+    $("credito").textContent = nomeCredito(v);
+    $("cheio").style.width = ((v - 300000) / 700000 * 100) + "%";
+    document.querySelectorAll(".chips button").forEach(b => b.classList.toggle("on", +b.dataset.v === v));
+    contar(parcela);
+    const texto = `Oi Lucas! Fiz a simulação no site: crédito de ${nomeCredito(v)} com parcela de R$ ${brl(parcela)}. Quero saber mais.`;
+    $("whats").href = WHATSAPP ? `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}` : "#";
+    if (vibrar && navigator.vibrate) navigator.vibrate(4);
+  }
+
+  $("valor").addEventListener("input", () => atualizar(true));
+  document.querySelectorAll(".chips button").forEach(b => b.addEventListener("click", () => {
+    $("valor").value = b.dataset.v; atualizar(true);
+    $("parcela").classList.remove("pulso"); void $("parcela").offsetWidth; $("parcela").classList.add("pulso");
+  }));
+  atualizar(false);
+</script>
+</body>
+</html>
